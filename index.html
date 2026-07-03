@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agora Café — Six countries, one small table in Groningen</title>
+<meta name="description" content="Agora Café is an international patisserie & tea house on Oude Ebbingestraat, Groningen. Turkish coffee, Greek freddo, Argentinian empanadas — served the way they're served back home.">
+<meta property="og:title" content="Agora Café — Groningen">
+<meta property="og:description" content="Six countries. One small table in Groningen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ————————————————————————————————————————
+   AGORA CAFÉ — design tokens
+   Evening café: espresso dark, porcelain type,
+   brass light. Warm, calm, expensive.
+———————————————————————————————————————— */
+:root{
+  --void:#0E0B09;          /* page */
+  --roast:#171210;         /* panels */
+  --clay:#1F1815;          /* raised cards */
+  --hairline:rgba(237,230,218,.10);
+  --hairline-strong:rgba(237,230,218,.18);
+  --porcelain:#EDE6DA;     /* primary type */
+  --porcelain-dim:rgba(237,230,218,.62);
+  --smoke:#8F8478;         /* muted labels */
+  --brass:#C79A5B;         /* accent, sparingly */
+  --brass-soft:rgba(199,154,91,.14);
+  --sage:#8A9078;          /* vegan tag */
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --mono:'Spline Sans Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,5vw,72px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{
+  background:var(--void);color:var(--porcelain);
+  font-family:var(--sans);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:var(--brass);color:var(--void)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+h1,h2,h3{font-weight:400}
+
+/* — grain — */
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:2000;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");}
+
+/* — scroll progress — */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:1500;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--brass),#E4C48B)}
+
+/* — cursor (fine pointers only) — */
+.cursor,.cursor-ring{display:none}
+@media(pointer:fine){
+  .cursor{display:block;position:fixed;top:0;left:0;width:6px;height:6px;border-radius:50%;background:var(--brass);z-index:3000;pointer-events:none;transform:translate(-50%,-50%)}
+  .cursor-ring{display:flex;align-items:center;justify-content:center;position:fixed;top:0;left:0;width:34px;height:34px;border-radius:50%;border:1px solid rgba(199,154,91,.45);z-index:2999;pointer-events:none;transform:translate(-50%,-50%);transition:width .35s var(--ease),height .35s var(--ease),background .35s,border-color .35s;
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--void)}
+  .cursor-ring span{opacity:0;transition:opacity .2s}
+  .cursor-ring.is-view{width:74px;height:74px;background:var(--brass);border-color:var(--brass)}
+  .cursor-ring.is-view span{opacity:1}
+  .cursor-ring.is-link{width:52px;height:52px;background:rgba(199,154,91,.12)}
+}
+
+/* — preloader — */
+.loader{position:fixed;inset:0;background:var(--void);z-index:4000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.loader-word{font-family:var(--serif);font-size:clamp(48px,9vw,110px);letter-spacing:.02em;display:flex;overflow:hidden}
+.loader-word span{display:inline-block;transform:translateY(110%)}
+.loader-line{width:min(240px,50vw);height:1px;background:var(--hairline-strong);position:relative;overflow:hidden}
+.loader-line i{position:absolute;inset:0;background:var(--brass);transform:scaleX(0);transform-origin:0 50%}
+.loader-sub{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--smoke);text-transform:uppercase;opacity:0}
+
+/* — nav — */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1400;display:flex;align-items:center;justify-content:space-between;
+  padding:18px var(--pad);transition:transform .5s var(--ease),background .5s,border-color .5s;border-bottom:1px solid transparent}
+.nav.is-solid{background:rgba(14,11,9,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-color:var(--hairline)}
+.nav.is-hidden{transform:translateY(-100%)}
+.nav-logo{font-family:var(--serif);font-size:22px;display:flex;align-items:baseline;gap:10px}
+.nav-logo em{font-style:italic}
+.nav-logo .grq{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--smoke)}
+.nav-links{display:flex;gap:34px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.nav-links a{color:var(--porcelain-dim);position:relative;padding:4px 0;transition:color .3s}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--brass);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--ease)}
+.nav-links a:hover{color:var(--porcelain)}
+.nav-links a:hover::after{transform:scaleX(1);transform-origin:0 50%}
+.nav-cta{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--hairline-strong);border-radius:999px;padding:11px 22px;transition:background .4s,color .4s,border-color .4s}
+.nav-cta:hover{background:var(--porcelain);color:var(--void);border-color:var(--porcelain)}
+@media(max-width:820px){.nav-links{display:none}}
+
+/* — buttons — */
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;overflow:hidden;
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  padding:17px 32px;border-radius:999px;border:1px solid var(--hairline-strong);transition:color .45s var(--ease),border-color .45s}
+.btn i{position:absolute;inset:0;background:var(--porcelain);border-radius:999px;transform:translateY(101%);transition:transform .55s var(--ease);z-index:0}
+.btn span{position:relative;z-index:1}
+.btn:hover{color:var(--void);border-color:var(--porcelain)}
+.btn:hover i{transform:translateY(0)}
+.btn--brass{border-color:var(--brass);color:var(--brass)}
+.btn--brass i{background:var(--brass)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
+
+/* — hero — */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
+.hero-media{position:absolute;inset:0;z-index:-2}
+.hero-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);filter:brightness(.55) saturate(1.05)}
+.hero-veil{position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(14,11,9,.55) 0%,rgba(14,11,9,.15) 42%,rgba(14,11,9,.92) 100%)}
+.hero-glow{position:absolute;width:640px;height:640px;border-radius:50%;z-index:-1;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle,rgba(199,154,91,.22) 0%,transparent 65%);transform:translate(-50%,-50%);filter:blur(10px)}
+.hero-inner{padding:0 var(--pad) 0;width:100%}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);
+  display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.hero-eyebrow::before{content:"";width:42px;height:1px;background:var(--brass)}
+.hero-h1{font-family:var(--serif);font-size:clamp(52px,10.5vw,164px);line-height:.96;letter-spacing:-.01em;max-width:14ch}
+.hero-h1 .line{display:block;overflow:hidden}
+.hero-h1 .line>span{display:inline-block;transform:translateY(112%)}
+.hero-h1 em{font-style:italic;color:var(--brass)}
+.hero-sub{max-width:46ch;color:var(--porcelain-dim);font-size:clamp(15px,1.4vw,18px);margin:30px 0 40px;opacity:0}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;opacity:0}
+.hero-strip{margin-top:clamp(40px,6vh,74px);border-top:1px solid var(--hairline);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hairline)}
+.hero-cell{background:var(--void);padding:20px var(--pad) 26px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--porcelain-dim);display:flex;flex-direction:column;gap:6px}
+.hero-cell b{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--porcelain);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4CAF7D;box-shadow:0 0 0 0 rgba(76,175,125,.5);animation:pulse 2.2s infinite}
+.dot.closed{background:#B0563E;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,175,125,.45)}70%{box-shadow:0 0 0 9px rgba(76,175,125,0)}100%{box-shadow:0 0 0 0 rgba(76,175,125,0)}}
+.stars{color:var(--brass);letter-spacing:2px}
+@media(max-width:820px){.hero-strip{grid-template-columns:1fr 1fr}.hero-cell{padding:16px 20px}}
+
+/* — marquee — */
+.marquee{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);overflow:hidden;padding:26px 0;background:var(--roast)}
+.marquee-track{display:flex;gap:60px;width:max-content;animation:mq 42s linear infinite;font-family:var(--serif);font-size:clamp(26px,3.6vw,44px);white-space:nowrap}
+.marquee-track em{font-style:italic;color:transparent;-webkit-text-stroke:1px var(--smoke)}
+.marquee-track .sep{color:var(--brass);font-family:var(--mono);font-size:14px;align-self:center}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+
+/* — generic section chrome — */
+.section{padding:clamp(90px,13vh,170px) var(--pad);position:relative}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.kicker::before{content:"";width:42px;height:1px;background:var(--brass)}
+.h2{font-family:var(--serif);font-size:clamp(38px,6vw,84px);line-height:1.02;letter-spacing:-.01em;max-width:18ch}
+.h2 em{font-style:italic;color:var(--brass)}
+.lede{color:var(--porcelain-dim);max-width:52ch;font-size:clamp(15px,1.3vw,17px);margin-top:24px}
+[data-reveal]{opacity:0;transform:translateY(34px)}
+
+/* — route (signature, pinned horizontal) — */
+.route{background:var(--roast);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);overflow:hidden}
+.route-head{padding:clamp(80px,11vh,140px) var(--pad) 30px}
+.route-stage{position:relative}
+.route-track{display:flex;gap:clamp(24px,3vw,48px);padding:40px var(--pad) clamp(80px,11vh,140px);width:max-content;align-items:stretch}
+.route-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.stop{width:clamp(300px,32vw,430px);flex-shrink:0;border:1px solid var(--hairline);background:var(--clay);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:20px;position:relative;transition:border-color .4s,transform .5s var(--ease)}
+.stop:hover{border-color:rgba(199,154,91,.5);transform:translateY(-6px)}
+.stop-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--smoke);text-transform:uppercase}
+.stop-top b{color:var(--brass);font-weight:500}
+.stop-img{border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+.stop-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1s var(--ease);filter:saturate(.85) brightness(.92)}
+.stop:hover .stop-img img{transform:scale(1.05)}
+.stop h3{font-family:var(--serif);font-size:clamp(26px,2.6vw,36px)}
+.stop p{color:var(--porcelain-dim);font-size:14px}
+.stop-num{position:absolute;top:-14px;left:26px;background:var(--brass);color:var(--void);font-family:var(--mono);font-size:10px;letter-spacing:.14em;border-radius:999px;padding:5px 12px}
+@media(max-width:820px){
+  .route-track{width:auto;flex-direction:column;padding-bottom:90px}
+  .stop{width:100%}
+}
+
+/* — menu — */
+.menu-nav{position:sticky;top:70px;z-index:900;display:flex;gap:10px;flex-wrap:wrap;padding:14px 0;margin:44px 0 30px;
+  background:linear-gradient(180deg,var(--void) 70%,transparent)}
+.tab{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--porcelain-dim);
+  border:1px solid var(--hairline-strong);border-radius:999px;padding:11px 20px;transition:all .35s var(--ease)}
+.tab:hover{border-color:var(--brass);color:var(--porcelain)}
+.tab.is-active{background:var(--brass);border-color:var(--brass);color:var(--void)}
+.menu-panel{display:none;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(30px,4vw,70px);align-items:start}
+.menu-panel.is-open{display:grid}
+.menu-list{display:flex;flex-direction:column}
+.mi{display:grid;grid-template-columns:1fr auto;gap:4px 26px;padding:24px 6px;border-bottom:1px solid var(--hairline);transition:background .35s,padding .35s var(--ease);border-radius:8px}
+.mi:hover{background:var(--brass-soft);padding-left:18px;padding-right:18px}
+.mi-name{font-family:var(--serif);font-size:clamp(20px,2vw,26px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mi-price{font-family:var(--mono);font-size:14px;color:var(--brass);white-space:nowrap;align-self:center}
+.mi-desc{grid-column:1/-1;color:var(--porcelain-dim);font-size:14px;max-width:52ch}
+.mi-tags{display:flex;gap:8px}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid var(--hairline-strong);color:var(--smoke)}
+.tag.fav{border-color:var(--brass);color:var(--brass)}
+.tag.vegan{border-color:rgba(138,144,120,.6);color:var(--sage)}
+.mi-origin{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--smoke)}
+.menu-photo{position:sticky;top:150px;border-radius:22px;overflow:hidden;aspect-ratio:3/4;border:1px solid var(--hairline)}
+.menu-photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.9)}
+.menu-photo figcaption{position:absolute;left:18px;bottom:16px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--porcelain-dim);
+  background:rgba(14,11,9,.55);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;border:1px solid var(--hairline)}
+@media(max-width:920px){.menu-panel{grid-template-columns:1fr}.menu-photo{position:static;aspect-ratio:16/10;order:-1}}
+
+/* — empanadas — */
+.emp{background:var(--roast);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:50px 0}
+.emp-card{border:1px solid var(--hairline);border-radius:16px;padding:22px;background:var(--clay);font-family:var(--serif);font-size:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .4s,transform .45s var(--ease)}
+.emp-card:hover{border-color:rgba(199,154,91,.5);transform:translateY(-5px)}
+.emp-card .tag{align-self:flex-start}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.box{border:1px solid var(--hairline-strong);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px;transition:all .4s var(--ease)}
+.box:hover{background:var(--brass-soft);border-color:var(--brass)}
+.box b{font-family:var(--serif);font-weight:400;font-size:22px}
+.box span{font-family:var(--mono);color:var(--brass);font-size:15px}
+.box small{color:var(--smoke);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.sauces{margin-top:34px;color:var(--porcelain-dim);font-size:14px;max-width:60ch}
+.sauces b{color:var(--porcelain);font-weight:500}
+
+/* — case / sweets — */
+.case-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,4vw,70px);align-items:center;margin-top:50px}
+.case-img{border-radius:24px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--hairline);position:relative}
+.case-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.92);transform:scale(1.12)}
+.case-badge{position:absolute;top:18px;left:18px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--void);background:var(--brass);border-radius:999px;padding:8px 16px}
+.case-list{display:flex;flex-direction:column;gap:0}
+.case-item{padding:20px 0;border-bottom:1px solid var(--hairline)}
+.case-item h4{font-family:var(--serif);font-size:24px;font-weight:400}
+.case-item p{color:var(--porcelain-dim);font-size:14px;margin-top:4px}
+@media(max-width:920px){.case-wrap{grid-template-columns:1fr}.case-img{aspect-ratio:16/11}}
+
+.emp-banner{border-radius:22px;overflow:hidden;border:1px solid var(--hairline);margin:50px 0 10px;aspect-ratio:21/9}
+.emp-banner img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.9)}
+.cprice{font-family:var(--mono);font-size:14px;color:var(--brass);margin-left:10px}
+.case-strip{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}
+.case-strip figure{border-radius:18px;overflow:hidden;border:1px solid var(--hairline);aspect-ratio:16/10}
+.case-strip figure img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.9);transition:transform 1s var(--ease)}
+.case-strip figure:hover img{transform:scale(1.05)}
+@media(max-width:720px){.case-strip{grid-template-columns:1fr}.emp-banner{aspect-ratio:16/10}}
+
+/* — room / story — */
+.room{position:relative;overflow:hidden;isolation:isolate;min-height:110svh;display:flex;align-items:center}
+.room-media{position:absolute;inset:-12% 0;z-index:-2}
+.room-media img{width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(.85)}
+.room-veil{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 50%,transparent 0%,rgba(14,11,9,.75) 85%)}
+.room-inner{padding:120px var(--pad);max-width:860px}
+.room-quote{font-family:var(--serif);font-size:clamp(30px,4.6vw,58px);line-height:1.15}
+.room-quote em{font-style:italic;color:var(--brass)}
+.room-body{margin-top:34px;color:var(--porcelain-dim);max-width:52ch;font-size:16px}
+.room-sign{margin-top:36px;font-family:var(--serif);font-style:italic;font-size:26px;color:var(--brass)}
+.room-sign small{display:block;font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--smoke);margin-top:8px}
+
+/* — reviews — */
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:56px}
+.rev{border:1px solid var(--hairline);background:var(--clay);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:18px;transition:transform .5s var(--ease),border-color .4s}
+.rev:hover{transform:translateY(-6px);border-color:rgba(199,154,91,.45)}
+.rev q{font-family:var(--serif);font-size:clamp(19px,1.8vw,24px);line-height:1.35;quotes:"“" "”"}
+.rev-meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke)}
+.rev-bars{display:flex;gap:18px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--porcelain-dim);text-transform:uppercase}
+.rev-bars b{color:var(--brass);font-weight:500}
+
+/* — visit — */
+.visit{background:var(--roast);border-top:1px solid var(--hairline)}
+.visit-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(34px,5vw,90px);margin-top:56px;align-items:start}
+.hours{border:1px solid var(--hairline);border-radius:20px;overflow:hidden}
+.hours-row{display:flex;justify-content:space-between;padding:15px 24px;border-bottom:1px solid var(--hairline);font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--porcelain-dim)}
+.hours-row:last-child{border-bottom:none}
+.hours-row.today{background:var(--brass-soft);color:var(--porcelain)}
+.hours-row.today b{color:var(--brass)}
+.addr{font-family:var(--serif);font-size:clamp(26px,3vw,40px);line-height:1.15;margin-bottom:26px}
+.visit-notes{display:flex;flex-direction:column;gap:0;margin-top:34px}
+.vn{padding:18px 0;border-bottom:1px solid var(--hairline);display:grid;grid-template-columns:120px 1fr;gap:20px;font-size:14px;color:var(--porcelain-dim)}
+.vn b{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);padding-top:3px}
+@media(max-width:920px){.visit-grid{grid-template-columns:1fr}.vn{grid-template-columns:1fr;gap:6px}}
+
+/* — faq — */
+.faq{margin-top:70px;border-top:1px solid var(--hairline)}
+.faq-item{border-bottom:1px solid var(--hairline)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:26px 4px;font-family:var(--serif);font-size:clamp(19px,2vw,25px);transition:color .3s}
+.faq-q:hover{color:var(--brass)}
+.faq-q .ic{font-family:var(--mono);font-size:18px;color:var(--brass);transition:transform .45s var(--ease)}
+.faq-item.open .faq-q .ic{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .55s var(--ease)}
+.faq-a p{padding:0 4px 26px;color:var(--porcelain-dim);max-width:64ch;font-size:15px}
+
+/* — footer — */
+.footer{padding:clamp(90px,12vh,160px) var(--pad) 40px;border-top:1px solid var(--hairline)}
+.foot-h{font-family:var(--serif);font-size:clamp(56px,11vw,170px);line-height:.95;letter-spacing:-.01em}
+.foot-h em{font-style:italic;color:var(--brass)}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;margin-top:70px;padding-top:44px;border-top:1px solid var(--hairline)}
+.foot-col h5{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--smoke);margin-bottom:18px;font-weight:500}
+.foot-col a,.foot-col p{display:block;color:var(--porcelain-dim);font-size:14px;padding:5px 0;transition:color .3s}
+.foot-col a:hover{color:var(--brass)}
+.news{display:flex;border:1px solid var(--hairline-strong);border-radius:999px;overflow:hidden;max-width:360px;margin-top:8px}
+.news input{flex:1;background:none;border:none;color:var(--porcelain);padding:14px 20px;font:inherit;font-size:14px;min-width:0}
+.news input::placeholder{color:var(--smoke)}
+.news button{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:0 22px;background:var(--brass);color:var(--void);transition:background .3s}
+.news button:hover{background:#E4C48B}
+.foot-base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:70px;padding-top:26px;border-top:1px solid var(--hairline);
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke)}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr}}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  [data-reveal]{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"><span>VIEW</span></div>
+
+<!-- PRELOADER -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-word" id="loaderWord"><span>A</span><span>g</span><span>o</span><span>r</span><span>a</span></div>
+  <div class="loader-line"><i id="loaderLine"></i></div>
+  <div class="loader-sub" id="loaderSub">Groningen · Est. 2026</div>
+</div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#top"><em>Agora</em> Café <span class="grq">GRQ</span></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#route">The route</a>
+    <a href="#menu">Menu</a>
+    <a href="#empanadas">Empanadas</a>
+    <a href="#story">Story</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="nav-cta" href="#menu">View menu</a>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-media"><img id="heroImg" src="images/hero-iced.jpg" alt="Close-up of a freddo espresso — ice, crema and amber light"></div>
+  <div class="hero-veil"></div>
+  <div class="hero-glow" id="heroGlow"></div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Oude Ebbingestraat 48 — Groningen — 53.2217° N, 6.5636° E</p>
+    <h1 class="hero-h1">
+      <span class="line"><span>Six countries.</span></span>
+      <span class="line"><span>One small <em>table</em></span></span>
+      <span class="line"><span>in Groningen.</span></span>
+    </h1>
+    <p class="hero-sub" id="heroSub">Turkish coffee brewed in sand. Greek freddo shaken over ice. Argentinian empanadas folded by hand. Everything at Agora comes from somewhere the owner has actually lived — and it's served the way it's served back home.</p>
+    <div class="hero-ctas" id="heroCtas">
+      <a class="btn btn--brass" href="#menu"><i></i><span>View the menu</span></a>
+      <a class="btn" href="https://maps.google.com/?q=Oude+Ebbingestraat+48+Groningen" target="_blank" rel="noopener"><i></i><span>Get directions ↗</span></a>
+    </div>
+  </div>
+  <div class="hero-strip">
+    <div class="hero-cell"><span>Status</span><b><span class="dot" id="statusDot"></span><span id="statusText">—</span></b></div>
+    <div class="hero-cell"><span>Loved on Google</span><b><span class="stars">★★★★★</span> Read the reviews</b></div>
+    <div class="hero-cell"><span>Local time · GRQ</span><b id="localTime">—</b></div>
+    <div class="hero-cell"><span>Today from the oven</span><b>Ask what's in the case</b></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Istanbul</span><span class="sep">✦</span><em>Nairobi</em><span class="sep">✦</span>
+    <span>San José</span><span class="sep">✦</span><em>Buenos Aires</em><span class="sep">✦</span>
+    <span>Warsaw</span><span class="sep">✦</span><em>Groningen</em><span class="sep">✦</span>
+  </div>
+</div>
+
+<!-- ROUTE -->
+<section class="route" id="route">
+  <div class="route-head">
+    <p class="kicker" data-reveal>The route</p>
+    <h2 class="h2" data-reveal>The menu is a <em>map</em> of where the owner has lived.</h2>
+    <p class="lede" data-reveal>Necat spent ten years living in six countries before settling in Groningen — not visiting, living. Every drink and pastry at Agora comes from somewhere on that route. Scroll through it.</p>
+  </div>
+  <div class="route-stage" id="routeStage">
+    <div class="route-track" id="routeTrack">
+      <article class="stop">
+        <span class="stop-num">Stop 01</span>
+        <div class="stop-top"><b>TR — Türkiye</b><span>41.0° N</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/milk-pudding.jpg" alt="Milk pudding with pomegranate, pistachio, sesame and coconut"></div>
+        <h3>Turkish coffee, brewed in sand</h3>
+        <p>Slow-brewed the traditional way and served with a square of Turkish delight — the drink that started the whole route.</p>
+      </article>
+      <article class="stop">
+        <span class="stop-num">Stop 02</span>
+        <div class="stop-top"><b>KE — Kenya</b><span>1.2° S</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/flat-white.jpg" alt="Flat white with latte art, kourabie on the saucer"></div>
+        <h3>Beans from the highlands</h3>
+        <p>Where coffee stopped being a habit and became an obsession — bright, floral cups that still shape how we pull espresso today.</p>
+      </article>
+      <article class="stop">
+        <span class="stop-num">Stop 03</span>
+        <div class="stop-top"><b>CR — Costa Rica</b><span>9.7° N</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/table-cakes.jpg" alt="Cappuccino, hot chocolate and tres leches on an oak table"></div>
+        <h3>Slow mornings, slower coffee</h3>
+        <p>The pura vida rhythm behind the café — no rushed cups, no queue pressure, stay as long as the coffee lasts.</p>
+      </article>
+      <article class="stop">
+        <span class="stop-num">Stop 04</span>
+        <div class="stop-top"><b>AR — Argentina</b><span>34.6° S</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/empanadas-salsa.jpg" alt="Hand-folded empanadas with salsa criolla"></div>
+        <h3>Maté, submarinos & empanadas</h3>
+        <p>Maté served traditionally in a thermos cup with a metal straw, hot milk with a chocolate bar to melt yourself, and nine kinds of hand-folded empanadas.</p>
+      </article>
+      <article class="stop">
+        <span class="stop-num">Stop 05</span>
+        <div class="stop-top"><b>PL — Poland</b><span>52.2° N</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/dessert-case.jpg" alt="The dessert case — tres leches, cheesecakes, lamingtons"></div>
+        <h3>A serious sweet tooth</h3>
+        <p>Winters in Warsaw taught us that a café is judged by its cake case. Ours changes daily, depending on what came out of the oven.</p>
+      </article>
+      <article class="stop">
+        <span class="stop-num">Stop 06</span>
+        <div class="stop-top"><b>NL — Groningen</b><span>53.2° N</span></div>
+        <div class="stop-img"><img loading="lazy" src="images/facade.jpg" alt="Agora Café storefront on Oude Ebbingestraat, oxblood facade and flags"></div>
+        <h3>Home. Finally.</h3>
+        <p>Oude Ebbingestraat 48 — a chesterfield, a Persian rug, and a rusted-metal world map marking every country that ended up on the menu.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="section" id="menu">
+  <p class="kicker" data-reveal>The menu</p>
+  <h2 class="h2" data-reveal>Pick a country, <em>pick a cup.</em></h2>
+  <p class="lede" data-reveal>Everything below is on the counter right now. Vegan and house favorites are marked, and every milk-based drink can be made with oat milk at no extra cost.</p>
+
+  <div class="menu-nav" role="tablist" aria-label="Menu categories">
+    <button class="tab is-active" data-tab="cold" role="tab" aria-selected="true">Cold drinks</button>
+    <button class="tab" data-tab="warm" role="tab" aria-selected="false">Coffee</button>
+    <button class="tab" data-tab="ritual" role="tab" aria-selected="false">Warm rituals</button>
+    <button class="tab" data-tab="teas" role="tab" aria-selected="false">Loose teas</button>
+  </div>
+
+  <!-- COLD -->
+  <div class="menu-panel is-open" id="panel-cold" role="tabpanel">
+    <div class="menu-list">
+      <div class="mi"><div class="mi-name">Agua de Jamaica <span class="mi-tags"><span class="tag fav">✦ House favorite</span><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,00</span><p class="mi-desc"><span class="mi-origin">Mexico — </span>Floral, tart and refreshing hibiscus tea, served over ice.</p></div>
+      <div class="mi"><div class="mi-name">Mint Iced Tea <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,00</span><p class="mi-desc"><span class="mi-origin">Morocco — </span>Cooling fresh mint green tea with a slice of lemon.</p></div>
+      <div class="mi"><div class="mi-name">Thai Iced Tea</div><span class="mi-price">€4,00</span><p class="mi-desc"><span class="mi-origin">Thailand — </span>Creamy black tea poured over cold milk foam. Milk options available.</p></div>
+      <div class="mi"><div class="mi-name">Freddo Espresso <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,00</span><p class="mi-desc"><span class="mi-origin">Greece — </span>Double espresso, shaken hard over ice until it foams.</p></div>
+      <div class="mi"><div class="mi-name">Freddo Cappuccino <span class="mi-tags"><span class="tag fav">✦ House favorite</span></span></div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Greece — </span>Iced espresso topped with cold, whipped milk foam.</p></div>
+      <div class="mi"><div class="mi-name">Affogato al Caffè</div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Italy — </span>A scoop of gelato, drowned in hot espresso right at the table.</p></div>
+      <div class="mi"><div class="mi-name">Greek Lemonades · 250ml</div><span class="mi-price">€3,00</span><p class="mi-desc"><span class="mi-origin">Greece — </span>Sour cherry, orange, lime, or lemon.</p></div>
+      <div class="mi"><div class="mi-name">Georgian Lemonades · 500ml</div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Georgia — </span>Cream, pear, grape, lemon, or cola.</p></div>
+      <div class="mi"><div class="mi-name">Sparkling Water</div><span class="mi-price">€2,50</span></div>
+    </div>
+    <figure class="menu-photo" data-parallax><img loading="lazy" src="images/terrace.jpg" alt="Freddo and iced tea on the terrace, café entrance behind"><figcaption>Cultural iced rituals</figcaption></figure>
+  </div>
+
+  <!-- WARM COFFEE -->
+  <div class="menu-panel" id="panel-warm" role="tabpanel" hidden>
+    <div class="menu-list">
+      <div class="mi"><div class="mi-name">Espresso / Doppio</div><span class="mi-price">€2,50 / €3,50</span></div>
+      <div class="mi"><div class="mi-name">Americano</div><span class="mi-price">€3,00</span></div>
+      <div class="mi"><div class="mi-name">Cappuccino</div><span class="mi-price">€3,50</span><p class="mi-desc">Milk options available.</p></div>
+      <div class="mi"><div class="mi-name">Caffè Latte</div><span class="mi-price">€4,00</span><p class="mi-desc">Milk options available.</p></div>
+      <div class="mi"><div class="mi-name">Flat White</div><span class="mi-price">€4,00</span><p class="mi-desc">Milk options available.</p></div>
+      <div class="mi"><div class="mi-name">Café Bombón</div><span class="mi-price">€3,50</span><p class="mi-desc"><span class="mi-origin">Spain — </span>Espresso with sweet condensed milk.</p></div>
+      <div class="mi"><div class="mi-name">Submarino <span class="mi-tags"><span class="tag fav">✦ House favorite</span></span></div><span class="mi-price">€4,00 / €5,00</span><p class="mi-desc"><span class="mi-origin">Argentina — </span>Hot milk with a chocolate bar to melt yourself. Espresso shot optional.</p></div>
+    </div>
+    <figure class="menu-photo" data-parallax><img loading="lazy" src="images/flat-white.jpg" alt="Flat white with heart latte art"><figcaption>Coffee variations</figcaption></figure>
+  </div>
+
+  <!-- RITUALS -->
+  <div class="menu-panel" id="panel-ritual" role="tabpanel" hidden>
+    <div class="menu-list">
+      <div class="mi"><div class="mi-name">Turkish Coffee</div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Türkiye — </span>Slow-brewed in sand, served with a piece of Turkish delight.</p></div>
+      <div class="mi"><div class="mi-name">Masala Chai</div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">India — </span>Black tea simmered with milk and warming spice. Milk options available.</p></div>
+      <div class="mi"><div class="mi-name">Mint Green Tea <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Morocco — </span>Poured high from the pot, Moroccan style.</p></div>
+      <div class="mi"><div class="mi-name">Maté <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Argentina — </span>Served traditionally in a thermos cup with a metal straw.</p></div>
+      <div class="mi"><div class="mi-name">Sencha Green Tea <span class="mi-tags"><span class="tag fav">✦ House favorite</span><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">Japan</span></p></div>
+      <div class="mi"><div class="mi-name">Jasmine Green Tea <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€4,50</span><p class="mi-desc"><span class="mi-origin">China</span></p></div>
+      <div class="mi"><div class="mi-name">Earl Grey Black Tea <span class="mi-tags"><span class="tag vegan">Vegan</span></span></div><span class="mi-price">€2,00 / €3,00</span></div>
+    </div>
+    <figure class="menu-photo" data-parallax><img loading="lazy" src="images/mate-spread.jpg" alt="Maté in the traditional gourd with metal straw, empanadas and sweets"><figcaption>Ask how each one is meant to be drunk</figcaption></figure>
+  </div>
+
+  <!-- LOOSE TEAS -->
+  <div class="menu-panel" id="panel-teas" role="tabpanel" hidden>
+    <div class="menu-list">
+      <div class="mi"><div class="mi-name">Rosehip & Hibiscus <span class="mi-tags"><span class="tag fav">✦ House favorite</span></span></div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Linden Blossom</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Fresh Mint</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Chamomile</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Sage</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Rooibos</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Ginger</div><span class="mi-price">€4,00</span></div>
+      <div class="mi"><div class="mi-name">Melissa</div><span class="mi-price">€4,00</span><p class="mi-desc">All loose teas are served in a French press. Best after steeping for five minutes.</p></div>
+    </div>
+    <figure class="menu-photo" data-parallax><img loading="lazy" src="images/french-press.jpg" alt="Fresh mint tea steeping in a French press"><figcaption>Served in a French press · steep 5 min</figcaption></figure>
+  </div>
+</section>
+
+<!-- EMPANADAS -->
+<section class="emp section" id="empanadas">
+  <p class="kicker" data-reveal>Hecho en GRQ</p>
+  <h2 class="h2" data-reveal>Empanadas <em>Argentinas.</em></h2>
+  <p class="lede" data-reveal>Hand-folded, oven-baked, €4,25 each. Order a box and build your own mix — every box comes with sauce on the side. All meat served is halal-certified.</p>
+  <figure class="emp-banner" data-reveal><img loading="lazy" src="images/empanada-display.jpg" alt="The empanada case — every flavor labelled in chalk"></figure>
+  <div class="emp-grid">
+    <div class="emp-card" data-reveal>Ground Beef & Roasted Paprika</div>
+    <div class="emp-card" data-reveal>Chicken & Vegetables</div>
+    <div class="emp-card" data-reveal>Spicy Chicken <span class="tag fav">✦ House favorite</span></div>
+    <div class="emp-card" data-reveal>Tuna & Olive</div>
+    <div class="emp-card" data-reveal>Spinach & Feta <span class="tag fav">✦ House favorite</span> <span class="tag vegan">Vegetarian</span></div>
+    <div class="emp-card" data-reveal>4 Cheese <span class="tag vegan">Vegetarian</span></div>
+    <div class="emp-card" data-reveal>Caprese <span class="tag vegan">Vegetarian</span></div>
+    <div class="emp-card" data-reveal>Vegan Meat & Mushroom <span class="tag vegan">Vegan</span></div>
+  </div>
+  <div class="boxes">
+    <div class="box" data-reveal><b>2 + sauce</b><span>€8,00</span><small>Quick lunch</small></div>
+    <div class="box" data-reveal><b>3 + sauce</b><span>€11,50</span><small>Proper lunch</small></div>
+    <div class="box" data-reveal><b>Box of 6</b><span>€21,00</span><small>For two</small></div>
+    <div class="box" data-reveal><b>Box of 12</b><span>€39,00</span><small>Feeds the table</small></div>
+  </div>
+  <p class="sauces" data-reveal><b>Sauces, €1,50 each</b> — Salsa Criolla ✦ · Chimichurri · Sambal Oelek · Guacamole · Tzatziki. Pre-order a box for your group via Instagram.</p>
+</section>
+
+<!-- CASE -->
+<section class="section" id="case">
+  <p class="kicker" data-reveal>Daily</p>
+  <h2 class="h2" data-reveal>What's in the <em>case</em> today.</h2>
+  <div class="case-wrap">
+    <figure class="case-img" data-reveal><span class="case-badge">Changes daily</span><img id="caseImg" loading="lazy" src="images/mini-cheesecakes.jpg" alt="Mini cheesecakes with lemon glaze and blueberry on glass stands"></figure>
+    <div class="case-list">
+      <div class="case-item" data-reveal><h4>Today's milk pudding</h4><p>Pomegranate, pistachio, almond, sesame, and toasted coconut — when it's on the case, it doesn't last.</p></div>
+      <div class="case-item" data-reveal><h4>Tres leches <span class="cprice">€3</span></h4><p>Latin America. Sponge soaked in three milks.</p></div>
+      <div class="case-item" data-reveal><h4>San Sebastián cheesecake <span class="cprice">€4</span></h4><p>Basque-style, burnt on purpose.</p></div>
+      <div class="case-item" data-reveal><h4>Lamington <span class="cprice">€3</span></h4><p>Chocolate-dipped, rolled in coconut, pistachio on top.</p></div>
+      <div class="case-item" data-reveal><h4>Tiramisù balls <span class="cprice">€3</span></h4><p>The whole dessert, one bite at a time.</p></div>
+      <div class="case-item" data-reveal><h4>Gooey chocolate cake <span class="cprice">€4</span></h4><p>Exactly what it says.</p></div>
+      <div class="case-item" data-reveal><h4>Greek sweets, by the box</h4><p>Handmade chocolate tsoureki, choco cookies, and kourabie caramel bites — take home or gift. Kourabie €6,90 / 1pc · €12,00 / 2pc.</p></div>
+    </div>
+  </div>
+  <div class="case-strip">
+    <figure data-reveal><img loading="lazy" src="images/lamingtons.jpg" alt="Lamingtons rolled in coconut with pistachio"></figure>
+    <figure data-reveal><img loading="lazy" src="images/greek-boxes.jpg" alt="Chrisanthidis Greek sweets — chocolate tsoureki and choco cookies, boxed to take home"></figure>
+  </div>
+</section>
+
+<!-- ROOM / STORY -->
+<section class="room" id="story">
+  <div class="room-media" data-room-media><img loading="lazy" src="images/counter.jpg" alt="Inside Agora — the counter stacked with Greek sweets, chalkboard menus behind"></div>
+  <div class="room-veil"></div>
+  <div class="room-inner">
+    <p class="kicker" data-reveal>The room</p>
+    <blockquote class="room-quote" data-reveal>“Every plate on this counter is <em>from somewhere</em> we've lived.”</blockquote>
+    <p class="room-body" data-reveal>Light oak tables, tulips in cut glass, chalkboard menus, and a counter stacked with Greek sweets — behind the oxblood facade at number 48. Take a seat inside or on the terrace, order something you've never tried, and stay a while.</p>
+    <p class="room-sign" data-reveal>— Necat<small>Founder · Ten years, six countries, one café</small></p>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section" id="reviews">
+  <p class="kicker" data-reveal>From the table</p>
+  <h2 class="h2" data-reveal>What people say <em>after</em> they visit.</h2>
+  <div class="rev-grid">
+    <article class="rev" data-reveal>
+      <span class="stars">★★★★★</span>
+      <q>Delicious cakes and great coffee. Also very friendly service. And laptop-friendly!</q>
+      <div class="rev-bars"><span>Food <b>5</b></span><span>Service <b>5</b></span><span>Atmosphere <b>5</b></span></div>
+      <div class="rev-meta"><span>Google review</span><span>Groningen</span></div>
+    </article>
+    <article class="rev" data-reveal>
+      <span class="stars">★★★★☆</span>
+      <q>Great, coffee-rich Flat White. Lovely hospitality. We'll be back for the coffee.</q>
+      <div class="rev-bars"><span>Food <b>5</b></span><span>Service <b>5</b></span><span>Atmosphere <b>4</b></span></div>
+      <div class="rev-meta"><span>Google review</span><span>Groningen</span></div>
+    </article>
+    <article class="rev" data-reveal>
+      <span class="stars">★★★★★</span>
+      <q>Order something you've never tried. That's the whole point of this place.</q>
+      <div class="rev-bars"><span>House note</span></div>
+      <div class="rev-meta"><span>From the counter</span><span>GRQ</span></div>
+    </article>
+  </div>
+  <p class="lede" data-reveal style="margin-top:44px"><a class="btn" href="https://www.google.com/maps/search/Agora+Cafe+Groningen" target="_blank" rel="noopener"><i></i><span>See all reviews on Google ↗</span></a></p>
+</section>
+
+<!-- VISIT -->
+<section class="visit section" id="visit">
+  <p class="kicker" data-reveal>Find us</p>
+  <h2 class="h2" data-reveal>Oude Ebbingestraat 48, <em>Groningen.</em></h2>
+  <div class="visit-grid">
+    <div>
+      <p class="addr" data-reveal>Two minutes' walk from the Grote Markt, on the street where Groningen gets its coffee.</p>
+      <div class="hero-ctas" style="opacity:1" data-reveal>
+        <a class="btn btn--brass" href="https://maps.google.com/?q=Oude+Ebbingestraat+48+Groningen" target="_blank" rel="noopener"><i></i><span>Open in Google Maps ↗</span></a>
+        <a class="btn" href="tel:0616641737"><i></i><span>Call 06 16641737</span></a>
+      </div>
+      <div class="visit-notes">
+        <div class="vn" data-reveal><b>Seating</b><span>Indoor lounge plus a terrace right on Oude Ebbingestraat.</span></div>
+        <div class="vn" data-reveal><b>Groups</b><span>Mostly walk-in. For larger groups or empanada box pre-orders, message us on Instagram ahead of time.</span></div>
+        <div class="vn" data-reveal><b>Getting here</b><span>City-centre location — easiest by bike or on foot from the Grote Markt. Buses stop nearby; paid parking in the surrounding streets and garages.</span></div>
+        <div class="vn" data-reveal><b>Laptops</b><span>Welcome. Order a French press and settle in.</span></div>
+      </div>
+    </div>
+    <div class="hours" data-reveal id="hoursTable">
+      <div class="hours-row" data-day="1"><span>Monday</span><b>Closed</b></div>
+      <div class="hours-row" data-day="2"><span>Tuesday</span><b>10:00 – 18:00</b></div>
+      <div class="hours-row" data-day="3"><span>Wednesday</span><b>10:00 – 18:00</b></div>
+      <div class="hours-row" data-day="4"><span>Thursday</span><b>10:00 – 18:00</b></div>
+      <div class="hours-row" data-day="5"><span>Friday</span><b>10:00 – 18:00</b></div>
+      <div class="hours-row" data-day="6"><span>Saturday</span><b>10:00 – 18:00</b></div>
+      <div class="hours-row" data-day="0"><span>Sunday</span><b>10:00 – 18:00</b></div>
+    </div>
+  </div>
+
+  <div class="faq" data-reveal>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Is there vegetarian, vegan, or halal food?<span class="ic">+</span></button>
+      <div class="faq-a"><p>Yes to all three. Vegetarian and vegan options are marked throughout the menu, all meat served is halal-certified, and every milk-based drink can be made with oat milk at no extra cost.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Do you take reservations?<span class="ic">+</span></button>
+      <div class="faq-a"><p>Agora Café is mostly walk-in, terrace and indoor seating. For larger groups or empanada box pre-orders, message us on Instagram ahead of time.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">What's actually in the dessert case?<span class="ic">+</span></button>
+      <div class="faq-a"><p>It changes daily — that's the point. Expect things like Turkish kadaif, Latin American tres leches, Greek kourabiedes, and mini cheesecakes, but the exact lineup depends on what came out of the oven that morning. Ask the team.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Do you have allergy information?<span class="ic">+</span></button>
+      <div class="faq-a"><p>If you have any food allergies or dietary restrictions, please speak to a member of the team before ordering so they can walk you through what's safe.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <h2 class="foot-h" data-reveal>Pull up <em>a chair.</em></h2>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <h5>Stay in the loop</h5>
+      <p>New empanada flavors, what's in the case, and seasonal specials — once in a while, never spam.</p>
+      <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='Merci ✦'">
+        <input type="email" placeholder="you@email.com" aria-label="Email address" required>
+        <button type="submit">Join</button>
+      </form>
+    </div>
+    <div class="foot-col">
+      <h5>Visit</h5>
+      <p>Oude Ebbingestraat 48<br>9712 HL Groningen</p>
+      <a href="tel:0616641737">06 16641737</a>
+      <a href="https://maps.google.com/?q=Oude+Ebbingestraat+48+Groningen" target="_blank" rel="noopener">Directions ↗</a>
+    </div>
+    <div class="foot-col">
+      <h5>Elsewhere</h5>
+      <a href="https://instagram.com/agoracafe.nl" target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="https://www.google.com/maps/search/Agora+Cafe+Groningen" target="_blank" rel="noopener">Leave a review ↗</a>
+      <a href="#menu">Menu</a>
+      <a href="#visit">Hours</a>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 Agora Café · A small square for big-world flavor</span>
+    <span>Made with care in Groningen · Site by MAYXZ Studio</span>
+  </div>
+</footer>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
+<script>
+(function(){
+"use strict";
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(pointer: fine)').matches;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ————— Smooth scroll (Lenis, guarded) ————— */
+let lenis = null;
+if (!reduced && typeof Lenis !== 'undefined') {
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+
+/* ————— Preloader → hero sequence ————— */
+const loader = document.getElementById('loader');
+function heroIn(){
+  const tl = gsap.timeline({ defaults:{ ease:'power4.out' }});
+  tl.to('.hero-h1 .line > span', { y:0, duration:1.15, stagger:0.12 })
+    .to('#heroSub', { opacity:1, y:0, duration:.9 }, '-=0.7')
+    .to('#heroCtas', { opacity:1, duration:.9 }, '-=0.6')
+    .from('.hero-cell', { y:24, opacity:0, duration:.8, stagger:.08, clearProps:'all' }, '-=0.7');
+}
+if (reduced) {
+  loader.remove();
+  document.querySelectorAll('.hero-h1 .line > span').forEach(s=>s.style.transform='none');
+  document.getElementById('heroSub').style.opacity=1;
+  document.getElementById('heroCtas').style.opacity=1;
+} else {
+  const tl = gsap.timeline();
+  tl.to('#loaderWord span', { y:0, duration:.9, stagger:.06, ease:'power4.out' })
+    .to('#loaderSub', { opacity:1, duration:.5 }, '-=0.4')
+    .to('#loaderLine', { scaleX:1, duration:.9, ease:'power2.inOut' }, '-=0.5')
+    .to(loader, { yPercent:-100, duration:1, ease:'power4.inOut', delay:.15,
+      onComplete:()=>{ loader.remove(); } })
+    .add(heroIn, '-=0.45');
+}
+
+/* ————— Hero ambience: slow ken-burns + mouse glow ————— */
+if (!reduced) {
+  gsap.to('#heroImg', { scale:1.02, duration:14, ease:'none', yoyo:true, repeat:-1 });
+  const glow = document.getElementById('heroGlow');
+  document.getElementById('hero').addEventListener('pointermove', e=>{
+    gsap.to(glow, { left:e.clientX, top:e.clientY, duration:1.2, ease:'power3.out' });
+  });
+}
+
+/* ————— Nav: solid after hero, hide on scroll down ————— */
+const nav = document.getElementById('nav');
+let lastY = 0;
+ScrollTrigger.create({
+  start: 80, end: 'max',
+  onUpdate(self){
+    const y = self.scroll();
+    nav.classList.toggle('is-solid', y > 60);
+    nav.classList.toggle('is-hidden', y > 500 && y > lastY);
+    lastY = y;
+  }
+});
+
+/* ————— Scroll progress ————— */
+gsap.to('.progress', { scaleX:1, ease:'none',
+  scrollTrigger:{ start:0, end:'max', scrub:.3 } });
+
+/* ————— Generic reveals ————— */
+document.querySelectorAll('[data-reveal]').forEach(el=>{
+  gsap.to(el, { opacity:1, y:0, duration:1.1, ease:'power4.out',
+    scrollTrigger:{ trigger:el, start:'top 88%' } });
+});
+
+/* ————— Route: pinned horizontal scroll (desktop) ————— */
+const track = document.getElementById('routeTrack');
+function setupRoute(){
+  if (reduced || innerWidth <= 820) return;
+  const dist = track.scrollWidth - innerWidth;
+  gsap.to(track, { x: -dist, ease:'none',
+    scrollTrigger:{
+      trigger:'#routeStage', start:'top 12%', end:()=>'+=' + dist,
+      pin:true, scrub:.6, invalidateOnRefresh:true, anticipatePin:1
+    }});
+}
+setupRoute();
+
+/* ————— Parallax on menu photos & room media ————— */
+if (!reduced) {
+  document.querySelectorAll('[data-parallax] img').forEach(img=>{
+    gsap.fromTo(img, { yPercent:-6, scale:1.12 }, { yPercent:6, ease:'none',
+      scrollTrigger:{ trigger:img.closest('figure'), start:'top bottom', end:'bottom top', scrub:true } });
+  });
+  const room = document.querySelector('[data-room-media] img');
+  gsap.fromTo(room, { yPercent:-10 }, { yPercent:10, ease:'none',
+    scrollTrigger:{ trigger:'#story', start:'top bottom', end:'bottom top', scrub:true } });
+  gsap.fromTo('#caseImg', { scale:1.18 }, { scale:1.02, ease:'none',
+    scrollTrigger:{ trigger:'#case', start:'top 80%', end:'bottom top', scrub:true } });
+}
+
+/* ————— Menu tabs ————— */
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    tabs.forEach(t=>{ t.classList.remove('is-active'); t.setAttribute('aria-selected','false'); });
+    tab.classList.add('is-active'); tab.setAttribute('aria-selected','true');
+    document.querySelectorAll('.menu-panel').forEach(p=>{ p.classList.remove('is-open'); p.hidden = true; });
+    const panel = document.getElementById('panel-' + tab.dataset.tab);
+    panel.hidden = false; panel.classList.add('is-open');
+    if (!reduced) gsap.fromTo(panel.querySelectorAll('.mi'),
+      { opacity:0, y:22 }, { opacity:1, y:0, duration:.7, stagger:.045, ease:'power3.out' });
+    ScrollTrigger.refresh();
+  });
+});
+
+/* ————— FAQ accordion ————— */
+document.querySelectorAll('.faq-item').forEach(item=>{
+  const q = item.querySelector('.faq-q'), a = item.querySelector('.faq-a');
+  q.addEventListener('click', ()=>{
+    const open = item.classList.toggle('open');
+    q.setAttribute('aria-expanded', open);
+    a.style.maxHeight = open ? a.scrollHeight + 'px' : 0;
+  });
+});
+
+/* ————— Live status + local time (Europe/Amsterdam) ————— */
+const HOURS = { 0:[10,18], 1:null, 2:[10,18], 3:[10,18], 4:[10,18], 5:[10,18], 6:[10,18] };
+const DAYNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function grqNow(){
+  const p = new Intl.DateTimeFormat('en-GB',{ timeZone:'Europe/Amsterdam', weekday:'short',
+    hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date());
+  const get = t => p.find(x=>x.type===t).value;
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+  return { day: wd, h: +get('hour'), m: +get('minute'), hm: get('hour') + ':' + get('minute') };
+}
+function updateStatus(){
+  const now = grqNow();
+  document.getElementById('localTime').textContent = now.hm + ' · CET';
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  const today = HOURS[now.day];
+  const mins = now.h * 60 + now.m;
+  if (today && mins >= today[0]*60 && mins < today[1]*60) {
+    dot.classList.remove('closed');
+    txt.textContent = 'Open now · closes ' + today[1] + ':00';
+  } else {
+    dot.classList.add('closed');
+    let d = now.day, add = 0;
+    if (today && mins < today[0]*60) { /* opens later today */ }
+    else { do { d = (d + 1) % 7; add++; } while (!HOURS[d]); }
+    const label = add === 0 ? 'today' : (add === 1 ? 'tomorrow' : DAYNAMES[d]);
+    txt.textContent = 'Closed · opens ' + label + ' 10:00';
+  }
+  document.querySelectorAll('.hours-row').forEach(r=>
+    r.classList.toggle('today', +r.dataset.day === now.day));
+}
+updateStatus(); setInterval(updateStatus, 30000);
+
+/* ————— Custom cursor + magnetic buttons ————— */
+if (fine && !reduced) {
+  const c = document.querySelector('.cursor'), r = document.querySelector('.cursor-ring');
+  let rx = 0, ry = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e=>{
+    tx = e.clientX; ty = e.clientY;
+    c.style.transform = `translate(${tx}px,${ty}px) translate(-50%,-50%)`;
+  });
+  gsap.ticker.add(()=>{
+    rx += (tx - rx) * .16; ry += (ty - ry) * .16;
+    r.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  });
+  document.querySelectorAll('a,button,.tab').forEach(el=>{
+    el.addEventListener('pointerenter', ()=> r.classList.add(el.closest('.stop,.menu-photo,.case-img') ? 'is-view' : 'is-link'));
+    el.addEventListener('pointerleave', ()=> r.classList.remove('is-link','is-view'));
+  });
+  document.querySelectorAll('.stop-img,.menu-photo,.case-img').forEach(el=>{
+    el.addEventListener('pointerenter', ()=> r.classList.add('is-view'));
+    el.addEventListener('pointerleave', ()=> r.classList.remove('is-view'));
+  });
+  // magnetic buttons
+  document.querySelectorAll('.btn,.nav-cta').forEach(btn=>{
+    btn.addEventListener('pointermove', e=>{
+      const b = btn.getBoundingClientRect();
+      gsap.to(btn, { x:(e.clientX - b.left - b.width/2)*.25, y:(e.clientY - b.top - b.height/2)*.35, duration:.5, ease:'power3.out' });
+    });
+    btn.addEventListener('pointerleave', ()=> gsap.to(btn, { x:0, y:0, duration:.7, ease:'elastic.out(1,.4)' }));
+  });
+}
+
+/* ————— Anchor links respect Lenis ————— */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(t, { offset:-60, duration:1.4 });
+    else t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
+});
+
+addEventListener('resize', ()=> ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
